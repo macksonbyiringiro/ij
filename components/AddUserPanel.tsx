@@ -27,8 +27,8 @@ const AddUserPanel: React.FC<AddUserPanelProps> = ({ isOpen, onClose, onAddUser 
       alert('Full Name and Email Address are required.');
       return;
     }
-    onAddUser({ name, email, phone, role });
-    resetForm();
+    onAddUser({ name: name.trim(), email: email.trim(), phone: phone.trim(), role });
+    handleClose(); // Close and reset the form after successful submission
   };
 
   const handleClose = () => {

@@ -1,7 +1,6 @@
-
 import React, { useState, useRef, ChangeEvent, useEffect } from 'react';
 import { User } from '../types';
-import { ArrowLeftIcon, PencilIcon, CheckIcon, CameraIcon } from './Icons';
+import { ArrowLeftIcon, PencilIcon, CheckIcon, CameraIcon, MailIcon, CallIcon, UserIcon } from './Icons';
 
 interface ProfilePanelProps {
   isOpen: boolean;
@@ -15,6 +14,11 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ isOpen, onClose, user, onUp
   const [name, setName] = useState(user.name);
   const [isEditingAbout, setIsEditingAbout] = useState(false);
   const [about, setAbout] = useState(user.about || '');
+  const [isEditingEmail, setIsEditingEmail] = useState(false);
+  const [email, setEmail] = useState(user.email || '');
+  const [isEditingPhone, setIsEditingPhone] = useState(false);
+  const [phone, setPhone] = useState(user.phone || '');
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -28,23 +32,53 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ isOpen, onClose, user, onUp
     }
   };
 
-  const handleSaveName = () => {
-    if (name.trim()) {
-      onUpdateProfile({ name: name.trim() });
-      setIsEditingName(false);
-    }
+  const createSaveHandler = (field: keyof User, value: string, setEditing: (isEditing: boolean) => void) => {
+    return () => {
+      if (typeof value === 'string' && value.trim()) {
+        onUpdateProfile({ [field]: value.trim() });
+      } else {
+        onUpdateProfile({ [field]: value });
+      }
+      setEditing(false);
+    };
   };
   
-  const handleSaveAbout = () => {
-    onUpdateProfile({ about: about.trim() });
-    setIsEditingAbout(false);
-  };
-
   // Reset local state when user prop changes from parent
   useEffect(() => {
     setName(user.name);
     setAbout(user.about || '');
+    setEmail(user.email || '');
+    setPhone(user.phone || '');
   }, [user]);
+
+  const EditableField = ({ label, value, onValueChange, isEditing, onIsEditingChange, onSave, icon: Icon, inputType = 'text' }: any) => (
+    <div className="p-4 bg-white dark:bg-dark-bg-panel-header rounded-lg shadow-sm">
+      <label className="text-sm text-accent dark:text-accent-light flex items-center">
+        <Icon className="w-4 h-4 mr-2" /> {label}
+      </label>
+      <div className="flex items-center justify-between mt-2">
+        {isEditing ? (
+          <input
+            type={inputType}
+            value={value}
+            onChange={(e) => onValueChange(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && onSave()}
+            className="bg-transparent text-lg flex-1 focus:outline-none text-light-text dark:text-dark-text"
+            autoFocus
+          />
+        ) : (
+          <p className="text-lg text-light-text dark:text-dark-text truncate">{value || 'Not set'}</p>
+        )}
+        <button 
+          onClick={isEditing ? onSave : () => onIsEditingChange(true)} 
+          className="text-gray-500 dark:text-dark-text-secondary hover:text-accent dark:hover:text-accent-light p-2 rounded-full"
+          aria-label={isEditing ? `Save ${label}` : `Edit ${label}`}
+        >
+          {isEditing ? <CheckIcon className="w-6 h-6" /> : <PencilIcon className="w-5 h-5" />}
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <div
@@ -78,32 +112,38 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ isOpen, onClose, user, onUp
             <input type="file" ref={fileInputRef} onChange={handleAvatarChange} className="hidden" accept="image/*" />
           </div>
         </div>
+        
+        <EditableField 
+            label="Your Name" 
+            value={name} 
+            isEditing={isEditingName} 
+            onIsEditingChange={setIsEditingName}
+            onValueChange={setName}
+            onSave={createSaveHandler('name', name, setIsEditingName)}
+            icon={UserIcon}
+        />
+        
+        <EditableField 
+            label="Email" 
+            value={email} 
+            isEditing={isEditingEmail} 
+            onIsEditingChange={setIsEditingEmail}
+            onValueChange={setEmail}
+            onSave={createSaveHandler('email', email, setIsEditingEmail)}
+            icon={MailIcon}
+            inputType="email"
+        />
 
-        {/* Name Section */}
-        <div className="p-4 bg-white dark:bg-dark-bg-panel-header rounded-lg shadow-sm">
-          <label className="text-sm text-accent dark:text-accent-light">Your Name</label>
-          <div className="flex items-center justify-between mt-2">
-            {isEditingName ? (
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSaveName()}
-                className="bg-transparent text-lg flex-1 focus:outline-none text-light-text dark:text-dark-text"
-                autoFocus
-              />
-            ) : (
-              <p className="text-lg text-light-text dark:text-dark-text">{user.name}</p>
-            )}
-            <button 
-                onClick={isEditingName ? handleSaveName : () => setIsEditingName(true)} 
-                className="text-gray-500 dark:text-dark-text-secondary hover:text-accent dark:hover:text-accent-light p-2 rounded-full"
-                aria-label={isEditingName ? 'Save name' : 'Edit name'}
-            >
-                {isEditingName ? <CheckIcon className="w-6 h-6" /> : <PencilIcon className="w-5 h-5" />}
-            </button>
-          </div>
-        </div>
+        <EditableField 
+            label="Phone" 
+            value={phone} 
+            isEditing={isEditingPhone} 
+            onIsEditingChange={setIsEditingPhone}
+            onValueChange={setPhone}
+            onSave={createSaveHandler('phone', phone, setIsEditingPhone)}
+            icon={CallIcon}
+            inputType="tel"
+        />
 
         {/* About Section */}
         <div className="p-4 bg-white dark:bg-dark-bg-panel-header rounded-lg shadow-sm">
@@ -121,7 +161,7 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ isOpen, onClose, user, onUp
               <p className="text-lg text-light-text dark:text-dark-text whitespace-pre-wrap">{user.about || 'Not set'}</p>
             )}
             <button 
-                onClick={isEditingAbout ? handleSaveAbout : () => setIsEditingAbout(true)} 
+                onClick={isEditingAbout ? createSaveHandler('about', about, setIsEditingAbout) : () => setIsEditingAbout(true)} 
                 className="text-gray-500 dark:text-dark-text-secondary hover:text-accent dark:hover:text-accent-light p-2 rounded-full"
                 aria-label={isEditingAbout ? 'Save about' : 'Edit about'}
             >

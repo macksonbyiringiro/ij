@@ -11,7 +11,11 @@ interface ChatMessageProps {
 const ChatMessage: React.FC<ChatMessageProps> = ({ message, highlight }) => {
   const isUser = message.sender === 'user';
   const audioRef = React.useRef<HTMLAudioElement>(null);
+  const progressContainerRef = React.useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = React.useState(false);
+  const [progress, setProgress] = React.useState(0);
+  const [duration, setDuration] = React.useState(0);
+  const [currentTime, setCurrentTime] = React.useState(0);
 
   const togglePlayPause = () => {
     if (audioRef.current) {
@@ -24,18 +28,48 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, highlight }) => {
     }
   };
 
+  const handleTimeUpdate = () => {
+    if (audioRef.current) {
+      setProgress((audioRef.current.currentTime / audioRef.current.duration) * 100);
+      setCurrentTime(audioRef.current.currentTime);
+    }
+  };
+
+  const handleLoadedMetadata = () => {
+    if (audioRef.current) {
+      setDuration(audioRef.current.duration);
+    }
+  };
+
+  const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (audioRef.current && progressContainerRef.current && duration) {
+      const rect = progressContainerRef.current.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const width = rect.width;
+      const percentage = clickX / width;
+      audioRef.current.currentTime = duration * percentage;
+    }
+  };
+
+  const formatTime = (timeInSeconds: number) => {
+    if (isNaN(timeInSeconds) || timeInSeconds === Infinity) return '0:00';
+    const minutes = Math.floor(timeInSeconds / 60);
+    const seconds = Math.floor(timeInSeconds % 60);
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  };
+
   const MessageStatus = () => {
-    if(isUser) {
-        switch (message.status) {
-            case 'sending':
-                return <CheckIcon className="w-4 h-4 ml-1 text-gray-400" />;
-            case 'sent':
-                return <CheckIcon className="w-4 h-4 ml-1 text-gray-400" />;
-            case 'read':
-                return <DoubleCheckIcon className="w-4 h-4 ml-1 text-blue-500" />;
-            default:
-                return <CheckIcon className="w-4 h-4 ml-1 text-gray-400" />;
-        }
+    if (isUser) {
+      switch (message.status) {
+        case 'sending':
+          return <CheckIcon className="w-4 h-4 ml-1 text-gray-400" />;
+        case 'sent':
+          return <CheckIcon className="w-4 h-4 ml-1 text-gray-400" />;
+        case 'read':
+          return <DoubleCheckIcon className="w-4 h-4 ml-1 text-blue-500" />;
+        default:
+          return <CheckIcon className="w-4 h-4 ml-1 text-gray-400" />;
+      }
     }
     return null;
   };
@@ -52,13 +86,34 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, highlight }) => {
       case 'voice':
         return (
           <div className="flex items-center space-x-2">
-            <button onClick={togglePlayPause} className="text-white">
+            <button onClick={togglePlayPause} className="text-white p-1">
               {isPlaying ? <PauseIcon className="w-6 h-6"/> : <PlayIcon className="w-6 h-6"/>}
             </button>
-            <div className="w-40 h-1 bg-white/50 rounded-full">
-                <div className="w-1/3 h-full bg-white rounded-full"></div>
+            <div className="flex items-center space-x-2 flex-1">
+                <div 
+                    ref={progressContainerRef} 
+                    onClick={handleSeek}
+                    className="w-full h-2 bg-white/30 rounded-full cursor-pointer group flex items-center"
+                >
+                    <div 
+                        className="h-2 bg-white rounded-full relative" 
+                        style={{ width: `${progress}%` }}
+                    >
+                        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full transition-opacity opacity-0 group-hover:opacity-100"></div>
+                    </div>
+                </div>
+                <span className="text-xs text-white/80 w-10 text-center">
+                    { formatTime(isPlaying ? currentTime : duration) }
+                </span>
             </div>
-            <audio ref={audioRef} src={message.audioUrl} onEnded={() => setIsPlaying(false)} className="hidden"></audio>
+            <audio 
+              ref={audioRef} 
+              src={message.audioUrl} 
+              onEnded={() => { setIsPlaying(false); setProgress(0); setCurrentTime(0); }}
+              onTimeUpdate={handleTimeUpdate}
+              onLoadedMetadata={handleLoadedMetadata}
+              className="hidden"
+            ></audio>
           </div>
         );
       case 'text':

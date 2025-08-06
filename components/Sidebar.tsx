@@ -12,9 +12,11 @@ interface SidebarProps {
   currentUser: User;
   onProfileClick: () => void;
   onNewContactClick: () => void;
+  onSettingsClick: () => void;
+  onLogout: () => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ users, onSelectChat, toggleTheme, theme, currentUser, onProfileClick, onNewContactClick }) => {
+const Sidebar: React.FC<SidebarProps> = ({ users, onSelectChat, toggleTheme, theme, currentUser, onProfileClick, onNewContactClick, onSettingsClick, onLogout }) => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredUsers = users.filter(user =>
@@ -31,16 +33,16 @@ const Sidebar: React.FC<SidebarProps> = ({ users, onSelectChat, toggleTheme, the
         <UserPlusIcon className="w-5 h-5 mr-3" />
         New Contact
       </button>
+      <button onClick={onSettingsClick} className="flex items-center w-full px-4 py-2 text-sm text-left text-light-text dark:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-bg-panel-header transition-colors">
+        <SettingsIcon className="w-5 h-5 mr-3" />
+        Settings
+      </button>
       <button onClick={toggleTheme} className="flex items-center w-full px-4 py-2 text-sm text-left text-light-text dark:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-bg-panel-header transition-colors">
         {theme === 'light' ? <MoonIcon className="w-5 h-5 mr-3" /> : <SunIcon className="w-5 h-5 mr-3" />}
         Toggle Theme
       </button>
       <div className="border-t border-gray-200 dark:border-gray-700 my-1"></div>
-      <button className="flex items-center w-full px-4 py-2 text-sm text-left text-light-text dark:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-bg-panel-header transition-colors opacity-50 cursor-not-allowed" disabled>
-        <SettingsIcon className="w-5 h-5 mr-3" />
-        Settings
-      </button>
-      <button className="flex items-center w-full px-4 py-2 text-sm text-left text-light-text dark:text-dark-text hover:bg-gray-100 dark:hover:bg-dark-bg-panel-header transition-colors opacity-50 cursor-not-allowed" disabled>
+      <button onClick={onLogout} className="flex items-center w-full px-4 py-2 text-sm text-left text-red-600 dark:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
         <LogoutIcon className="w-5 h-5 mr-3" />
         Log Out
       </button>

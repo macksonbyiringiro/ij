@@ -37,6 +37,10 @@ const ChatView: React.FC<ChatViewProps> = ({ chat: initialChat }) => {
     }
   };
 
+  const handleCall = (callType: 'video' | 'audio') => {
+    alert(`The ${callType} call feature is for demonstration purposes and is not functional.`);
+  };
+
   const handleSendMessage = async (text: string, file?: File) => {
     if ((!text && !file) || !isGeminiChat) return;
 
@@ -223,8 +227,8 @@ const ChatView: React.FC<ChatViewProps> = ({ chat: initialChat }) => {
               </div>
             </div>
             <div className="flex items-center space-x-1 text-gray-500 dark:text-dark-text-secondary flex-shrink-0">
-                <button className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 opacity-50 cursor-not-allowed" disabled><VideoCallIcon className="w-6 h-6"/></button>
-                <button className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 opacity-50 cursor-not-allowed" disabled><CallIcon className="w-5 h-5"/></button>
+                <button onClick={() => handleCall('video')} className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10" aria-label="Start video call"><VideoCallIcon className="w-6 h-6"/></button>
+                <button onClick={() => handleCall('audio')} className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10" aria-label="Start audio call"><CallIcon className="w-5 h-5"/></button>
                 <DropdownMenu trigger={
                     <button className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10" aria-label="More options"><MoreVertIcon className="w-6 h-6" /></button>
                 }>

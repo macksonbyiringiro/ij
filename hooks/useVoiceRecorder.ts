@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect, useCallback } from 'react';
 
 const useVoiceRecorder = () => {
@@ -11,6 +10,15 @@ const useVoiceRecorder = () => {
 
   const startRecording = useCallback(async () => {
     try {
+      // First, check for permissions using the Permissions API if available
+      if (navigator.permissions && navigator.permissions.query) {
+        const permissionStatus = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+        if (permissionStatus.state === 'denied') {
+          alert("Microphone access is blocked. To use the voice recording feature, please go to your browser's site settings and allow access to the microphone.");
+          return;
+        }
+      }
+
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mediaRecorder = new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
@@ -37,7 +45,19 @@ const useVoiceRecorder = () => {
 
     } catch (err) {
       console.error("Failed to start recording", err);
-      alert("Microphone access was denied. Please allow microphone access in your browser settings to use this feature.");
+      // This catch block will handle cases where the user denies permission in the prompt,
+      // or if there's no microphone available.
+      if (err instanceof Error) {
+        if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError' || err.message.includes('Permission dismissed')) {
+             alert("You have denied microphone access. Please allow microphone access in the prompt to use this feature.");
+        } else if (err.name === 'NotFoundError') {
+             alert("No microphone was found. Please connect a microphone and try again.");
+        } else {
+             alert("An error occurred while trying to access the microphone. Please check your browser settings and ensure you have a working microphone.");
+        }
+      } else {
+        alert("An unknown error occurred while trying to start recording.");
+      }
     }
   }, []);
 

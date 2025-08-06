@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar';
 import ChatView from './components/ChatView';
 import ProfilePanel from './components/ProfilePanel';
 import AddUserPanel from './components/AddUserPanel';
+import SettingsPanel from './components/SettingsPanel';
 import { User, Chat } from './types';
 import { DUMMY_USERS, GEMINI_USER, CURRENT_USER } from './constants';
 
@@ -14,7 +15,14 @@ const App: React.FC = () => {
   const [users, setUsers] = useState<User[]>(() => {
     try {
         const savedUsers = localStorage.getItem('chatUsers');
-        return savedUsers ? JSON.parse(savedUsers) : DUMMY_USERS;
+        if (savedUsers) {
+            const parsedUsers = JSON.parse(savedUsers) as User[];
+            return parsedUsers.map(user => ({
+                ...user,
+                lastSeen: user.lastSeen ? new Date(user.lastSeen) : undefined
+            }));
+        }
+        return DUMMY_USERS;
     } catch (error) {
         console.error("Failed to parse users from localStorage", error);
         return DUMMY_USERS;
@@ -24,7 +32,14 @@ const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<User>(() => {
     try {
         const savedUser = localStorage.getItem('currentUserProfile');
-        return savedUser ? JSON.parse(savedUser) : CURRENT_USER;
+        if (savedUser) {
+            const parsedUser = JSON.parse(savedUser) as User;
+            return {
+                ...parsedUser,
+                lastSeen: parsedUser.lastSeen ? new Date(parsedUser.lastSeen) : undefined
+            };
+        }
+        return CURRENT_USER;
     } catch (error) {
         console.error("Failed to parse user profile from localStorage", error);
         return CURRENT_USER;
@@ -33,6 +48,7 @@ const App: React.FC = () => {
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isAddUserPanelOpen, setIsAddUserPanelOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   useEffect(() => {
     const root = window.document.documentElement;
@@ -90,7 +106,18 @@ const App: React.FC = () => {
         about: 'Newly added contact.'
     };
     setUsers(prevUsers => [...prevUsers, newUser]);
-    setIsAddUserPanelOpen(false);
+  };
+
+  const handleLogout = () => {
+    if (window.confirm("Are you sure you want to log out? This will clear all your data.")) {
+        localStorage.clear();
+        window.location.reload();
+    }
+  };
+
+  const handleReset = () => {
+      localStorage.clear();
+      window.location.reload();
   };
 
   useEffect(() => {
@@ -112,6 +139,17 @@ const App: React.FC = () => {
                 onClose={() => setIsAddUserPanelOpen(false)}
                 onAddUser={handleAddNewUser}
             />
+            <SettingsPanel
+                isOpen={isSettingsOpen}
+                onClose={() => setIsSettingsOpen(false)}
+                theme={theme}
+                toggleTheme={toggleTheme}
+                onShowProfile={() => {
+                  setIsSettingsOpen(false);
+                  setIsProfileOpen(true);
+                }}
+                onReset={handleReset}
+            />
             <Sidebar 
                 users={[GEMINI_USER, ...users]} 
                 onSelectChat={handleSelectChat} 
@@ -120,6 +158,8 @@ const App: React.FC = () => {
                 currentUser={currentUser}
                 onProfileClick={() => setIsProfileOpen(true)}
                 onNewContactClick={() => setIsAddUserPanelOpen(true)}
+                onSettingsClick={() => setIsSettingsOpen(true)}
+                onLogout={handleLogout}
             />
             <div className="flex-1 flex flex-col bg-light-bg-chat dark:bg-dark-bg-chat">
                 {activeChat ? (
