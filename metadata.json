@@ -1,0 +1,8 @@
+{
+  "name": "Gemini Chat",
+  "description": "A WhatsApp-like chat application powered by the Gemini API. It features real-time text and image chat, voice messaging, and a sleek, modern UI with dark mode support.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "prompt": ""
+}
