@@ -176,7 +176,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose, theme, t
                {renderToggleItem({ title: 'Save Login Info', description: 'For faster sign-in next time', isChecked: true, disabled: true})}
            </div>
             <div className="bg-white dark:bg-dark-bg-panel-header rounded-lg shadow-sm p-4">
-                 <a href="mailto:support@example.com?subject=Feedback for Gemini Chat" className="block text-accent dark:text-accent-light font-semibold">Send Feedback</a>
+                 <a href="mailto:support@example.com?subject=Feedback for Mackson App" className="block text-accent dark:text-accent-light font-semibold">Send Feedback</a>
                  <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary mt-1">Help us improve the app!</p>
             </div>
       </div>

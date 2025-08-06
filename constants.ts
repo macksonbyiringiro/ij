@@ -6,7 +6,7 @@ export const CURRENT_USER: User = {
   name: 'Me',
   avatar: 'https://i.pravatar.cc/150?u=current-user',
   status: 'online',
-  about: 'Hey there! I am using Gemini Chat.'
+  about: 'Hey there! I am using Mackson App.'
 };
 
 export const GEMINI_USER: User = {
